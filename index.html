@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For my Love, Niks❤️</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #ffdee9, #b5fffc);
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.quiz-box {
+  background: white;
+  padding: 24px;
+  width: 460px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 18px;
+  box-shadow: 0 15px 30px rgba(0,0,0,0.25);
+  text-align: center;
+}
+
+img {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+
+.option {
+  background: #f2f2f2;
+  padding: 12px;
+  margin: 8px 0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.option:hover {
+  background: #ffd6e0;
+}
+
+/* Popup */
+.popup {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 10;
+}
+
+.popup-content {
+  background: white;
+  padding: 22px;
+  border-radius: 14px;
+  width: 320px;
+  font-size: 18px;
+}
+
+/* Fade-in photo */
+.fade-in {
+  opacity: 0;
+  animation: fadeIn 3s forwards;
+}
+
+@keyframes fadeIn {
+  to { opacity: 1; }
+}
+
+/* Confetti */
+.confetti {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  top: -10px;
+  animation: fall 3s linear forwards;
+}
+
+@keyframes fall {
+  to { transform: translateY(110vh) rotate(360deg); }
+}
+</style>
+</head>
+
+<body>
+
+<audio id="bgMusic" loop>
+  <source src="https://cdn.pixabay.com/audio/2023/02/28/audio_8c2f3a9a7b.mp3">
+</audio>
+
+<div class="quiz-box" id="quizBox">
+  <div id="image"></div>
+  <h2 id="question"></h2>
+  <div id="options"></div>
+</div>
+
+<div class="popup" id="popup">
+  <div class="popup-content">
+    <p id="popupText"></p>
+    <button onclick="closePopup()">OK ❤️</button>
+  </div>
+</div>
+
+<script>
+const herName = "Niks";
+const finalPhoto = "final.jpeg";
+
+
+const quizData = [
+  {
+    question: `When did we first meet, ${herName}?`,
+    options: ["Feb 28", "Feb 29", "March 1", "I don't remember"],
+    answer: "March 1",
+    wrongMsg: "It was March 1😅"
+  },
+  {
+    question: `Where do you want to travel next, ${herName}?`,
+    options: ["Kenya", "Japan", "Spain", "Croatia", "Anywhere with you 💕"],
+    msg: "lets make it happen 🎉"
+  },
+  {
+    question: "Where did we take this picture?",
+    image: "photo.jpeg",
+    options: ["Mukteshwar", "Shimla", "Goa", "Lonavla"],
+    answer: "Lonavla",
+    wrongMsg: "Our only non-official trip, Lonavla, huh 😛"
+  },
+  {
+    question: "Will you be my Valentine this year and always?",
+    options: ["Yes", "No"]
+  }
+];
+
+let currentQuestion = 0;
+let musicStarted = false;
+
+function loadQuestion() {
+  const q = quizData[currentQuestion];
+  document.getElementById("question").innerText = q.question;
+  document.getElementById("options").innerHTML = "";
+  document.getElementById("image").innerHTML = q.image ? `<img src="${q.image}">` : "";
+
+  q.options.forEach(opt => {
+    const div = document.createElement("div");
+    div.className = "option";
+    div.innerText = opt;
+    div.onclick = () => selectAnswer(opt);
+    document.getElementById("options").appendChild(div);
+  });
+}
+
+function selectAnswer(selected) {
+  if (!musicStarted) {
+    document.getElementById("bgMusic").play();
+    musicStarted = true;
+  }
+
+  const q = quizData[currentQuestion];
+
+  if (currentQuestion === 3) {
+    if (selected === "No") {
+      showPopup("It has to be Yes, because you are my forever Valentine❤️");
+    } else {
+      confetti();
+      showPopup("That makes me the luckiest person 💖");
+    }
+  } else {
+    if (q.answer && selected !== q.answer && q.wrongMsg) {
+      showPopup(q.wrongMsg);
+    } else if (q.msg) {
+      showPopup(q.msg);
+    } else if (q.answer) {
+      confetti();
+      showPopup("Correct ❤️");
+    }
+  }
+
+  setTimeout(() => {
+    closePopup();
+    currentQuestion++;
+    if (currentQuestion < quizData.length) {
+      loadQuestion();
+    } else {
+      showFinal();
+    }
+  }, 1400);
+}
+
+function showFinal() {
+  document.documentElement.requestFullscreen?.();
+
+  confetti();
+  document.getElementById("quizBox").innerHTML = `
+    <h2>${herName} ❤️</h2>
+
+    <img src="${finalPhoto}" class="fade-in"
+     style="box-shadow:0 0 35px rgba(255,77,109,0.7);">
+
+    <p style="font-size:20px; margin-top:16px;">
+      From our first meeting to every memory after that,<br><br>
+      I choose you. Every day. Forever.
+    </p>
+
+    <iframe width="100%" height="215"
+      src="https://www.youtube.com/embed/IjcE8SxupX8?autoplay=1&rel=0"
+      allow="autoplay; encrypted-media"
+      allowfullscreen>
+    </iframe>
+  `;
+}
+
+function showPopup(text) {
+  document.getElementById("popupText").innerText = text;
+  document.getElementById("popup").style.display = "flex";
+}
+
+function closePopup() {
+  document.getElementById("popup").style.display = "none";
+}
+
+function confetti() {
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background =
+      ["#ff4d6d","#ffd166","#06d6a0","#118ab2"][Math.floor(Math.random()*4)];
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 3000);
+  }
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
